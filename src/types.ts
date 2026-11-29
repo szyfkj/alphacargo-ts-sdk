@@ -2644,6 +2644,11 @@ export interface LastMileOrderSummary {
      * from an older TMS.)
      */
     provider_driver_id?: string | null;
+    /**
+     * The assigned driver as the provider reports them; null without a driver.
+     * (Since 2.28.0; absent from an older TMS.)
+     */
+    driver?: { name: string | null; phone: string | null; plate: string | null } | null;
   } | null;
   cancellation: LastMileCancellation | null;
 }
