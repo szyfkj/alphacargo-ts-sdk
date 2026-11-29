@@ -2634,7 +2634,17 @@ export interface LastMileOrderSummary {
   /** What Alpha Cargo charges: the quote's seller amount. */
   amount: number | null;
   currency: string | null;
-  booking: { provider: string | null; status: string | null; driver_assigned: boolean } | null;
+  booking: {
+    provider: string | null;
+    status: string | null;
+    driver_assigned: boolean;
+    /**
+     * The provider's own id of the assigned driver, the same on every booking of
+     * that driver with that provider; null without a driver. (Since 2.27.0; absent
+     * from an older TMS.)
+     */
+    provider_driver_id?: string | null;
+  } | null;
   cancellation: LastMileCancellation | null;
 }
 
