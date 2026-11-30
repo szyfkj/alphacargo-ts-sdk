@@ -1415,6 +1415,7 @@ export interface CreateRateCardRequest {
   route_id?: string;
   /** Route-leg-specific pricing. Matched independently of route_id, at higher priority. */
   route_leg_id?: string;
+  /** Contractor-specific pricing. With neither this nor `sender_account_type`, the card is the service's organization-wide price. */
   contractor_id?: string;
   sender_account_type?: string;
   description?: string;
@@ -1795,6 +1796,26 @@ export interface Service {
   updated_at: string;
 }
 
+export interface CreateServiceRequest {
+  name: string;
+  type: 'ltl_transport' | 'ftl_transport';
+  description?: string | null;
+  /** Charge on whole kilograms (rounded up). Default false. */
+  round_up?: boolean;
+  /**
+   * The conditions that choose the service for a waybill (all must hold).
+   * Without it, the service has no selector and becomes the organization's
+   * fallback: a waybill that no selector matches gets the first selector-less
+   * service, before the organization's default. Give every tier of a price list
+   * a selector.
+   */
+  selector?: {
+    conditions: Array<{ field: string; operator: string; value: string | number | string[] | number[] }>;
+    /** Among selectors that match, the higher priority wins. Default 0. */
+    priority?: number;
+  };
+}
+
 export interface ListServicesParams {
   /** Only services of this type, e.g. `ltl_transport`, `ftl_transport`. */
   type?: string;
@@ -1813,6 +1834,13 @@ export interface WaybillRoute {
 
 export interface WaybillRouteWithLegs extends WaybillRoute {
   legs: WaybillRouteLeg[];
+}
+
+export interface CreateWaybillRouteRequest {
+  /** Unique within the organization, e.g. `TH-LAND`. */
+  code: string;
+  name: string;
+  description?: string | null;
 }
 
 export interface ListWaybillRoutesParams {

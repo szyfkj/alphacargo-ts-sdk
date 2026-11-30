@@ -1,8 +1,8 @@
 import { HttpClient } from '../utils';
-import type { PaginatedResponse, WaybillRoute, WaybillRouteWithLegs, ListWaybillRoutesParams } from '../types';
+import type { PaginatedResponse, WaybillRoute, WaybillRouteWithLegs, ListWaybillRoutesParams, CreateWaybillRouteRequest } from '../types';
 
 /**
- * WaybillRoutes resource for querying waybill routes
+ * WaybillRoutes resource: the organization's waybill routes
  */
 export class WaybillRoutes {
   constructor(private readonly http: HttpClient) {}
@@ -36,5 +36,19 @@ export class WaybillRoutes {
    */
   async get(id: string): Promise<WaybillRouteWithLegs> {
     return this.http.get<WaybillRouteWithLegs>(`/waybill-routes/${encodeURIComponent(id)}`);
+  }
+
+  /**
+   * Create a route. `code` is unique within the organization: a code already in
+   * use is refused with `409` (`code: 'route_code_exists'`). Legs are added in
+   * the TMS route settings.
+   *
+   * @example
+   * ```typescript
+   * const route = await client.waybillRoutes.create({ code: 'TH-LAND', name: '泰国陆运', description: '7–10 天' });
+   * ```
+   */
+  async create(data: CreateWaybillRouteRequest): Promise<WaybillRoute> {
+    return this.http.post<WaybillRoute>('/waybill-routes', data as unknown as Record<string, unknown>);
   }
 }

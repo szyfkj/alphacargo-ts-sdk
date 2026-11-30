@@ -1,8 +1,8 @@
 import { HttpClient } from '../utils';
-import type { Service, ListServicesParams, SellerBinding, UpdateSellerMarkupRequest } from '../types';
+import type { Service, ListServicesParams, CreateServiceRequest, SellerBinding, UpdateSellerMarkupRequest } from '../types';
 
 /**
- * Services resource (read-only): the organization's services, each with the
+ * Services resource: the organization's services, each with the
  * selector that chooses it for a waybill. With `rateCards` this is the
  * organization's price list — e.g. an agent's route tiers, each a service whose
  * selector tests the route and a chargeable-weight band.
@@ -27,6 +27,28 @@ export class Services {
   /** Get one of the organization's services. */
   async get(id: string): Promise<Service> {
     return this.http.get<Service>(`/services/${encodeURIComponent(id)}`);
+  }
+
+  /**
+   * Create a transport service priced by rate cards, with the selector that
+   * chooses it for a waybill. Price it with `client.rateCards.create`. A name
+   * already in use is refused with `409` (`code: 'service_name_exists'`).
+   *
+   * @example
+   * ```typescript
+   * // One tier of a route's price list: up to 30 kg on the route.
+   * const tier = await client.services.create({
+   *   name: '泰国陆运 0–30 kg',
+   *   type: 'ltl_transport',
+   *   selector: { conditions: [
+   *     { field: 'route_id', operator: 'equals', value: route.id },
+   *     { field: 'chargeable_weight', operator: 'less_than_or_equal', value: 30 },
+   *   ] },
+   * });
+   * ```
+   */
+  async create(data: CreateServiceRequest): Promise<Service> {
+    return this.http.post<Service>('/services', data as unknown as Record<string, unknown>);
   }
 
   /**

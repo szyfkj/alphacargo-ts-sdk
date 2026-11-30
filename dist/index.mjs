@@ -1598,6 +1598,27 @@ var Services = class {
     return this.http.get(`/services/${encodeURIComponent(id)}`);
   }
   /**
+   * Create a transport service priced by rate cards, with the selector that
+   * chooses it for a waybill. Price it with `client.rateCards.create`. A name
+   * already in use is refused with `409` (`code: 'service_name_exists'`).
+   *
+   * @example
+   * ```typescript
+   * // One tier of a route's price list: up to 30 kg on the route.
+   * const tier = await client.services.create({
+   *   name: '泰国陆运 0–30 kg',
+   *   type: 'ltl_transport',
+   *   selector: { conditions: [
+   *     { field: 'route_id', operator: 'equals', value: route.id },
+   *     { field: 'chargeable_weight', operator: 'less_than_or_equal', value: 30 },
+   *   ] },
+   * });
+   * ```
+   */
+  async create(data) {
+    return this.http.post("/services", data);
+  }
+  /**
    * The sellers one of the organization's FTL services resells, each with the
    * organization's markup over that seller's price. No seller price is returned.
    */
@@ -2412,6 +2433,19 @@ var WaybillRoutes = class {
    */
   async get(id) {
     return this.http.get(`/waybill-routes/${encodeURIComponent(id)}`);
+  }
+  /**
+   * Create a route. `code` is unique within the organization: a code already in
+   * use is refused with `409` (`code: 'route_code_exists'`). Legs are added in
+   * the TMS route settings.
+   *
+   * @example
+   * ```typescript
+   * const route = await client.waybillRoutes.create({ code: 'TH-LAND', name: '泰国陆运', description: '7–10 天' });
+   * ```
+   */
+  async create(data) {
+    return this.http.post("/waybill-routes", data);
   }
 };
 

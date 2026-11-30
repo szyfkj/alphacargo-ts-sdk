@@ -1340,6 +1340,7 @@ interface CreateRateCardRequest {
     route_id?: string;
     /** Route-leg-specific pricing. Matched independently of route_id, at higher priority. */
     route_leg_id?: string;
+    /** Contractor-specific pricing. With neither this nor `sender_account_type`, the card is the service's organization-wide price. */
     contractor_id?: string;
     sender_account_type?: string;
     description?: string;
@@ -1663,6 +1664,29 @@ interface Service {
     created_at: string;
     updated_at: string;
 }
+interface CreateServiceRequest {
+    name: string;
+    type: 'ltl_transport' | 'ftl_transport';
+    description?: string | null;
+    /** Charge on whole kilograms (rounded up). Default false. */
+    round_up?: boolean;
+    /**
+     * The conditions that choose the service for a waybill (all must hold).
+     * Without it, the service has no selector and becomes the organization's
+     * fallback: a waybill that no selector matches gets the first selector-less
+     * service, before the organization's default. Give every tier of a price list
+     * a selector.
+     */
+    selector?: {
+        conditions: Array<{
+            field: string;
+            operator: string;
+            value: string | number | string[] | number[];
+        }>;
+        /** Among selectors that match, the higher priority wins. Default 0. */
+        priority?: number;
+    };
+}
 interface ListServicesParams {
     /** Only services of this type, e.g. `ltl_transport`, `ftl_transport`. */
     type?: string;
@@ -1679,6 +1703,12 @@ interface WaybillRoute {
 }
 interface WaybillRouteWithLegs extends WaybillRoute {
     legs: WaybillRouteLeg[];
+}
+interface CreateWaybillRouteRequest {
+    /** Unique within the organization, e.g. `TH-LAND`. */
+    code: string;
+    name: string;
+    description?: string | null;
 }
 interface ListWaybillRoutesParams {
     search?: string;
@@ -3678,7 +3708,7 @@ declare class RateCards {
 }
 
 /**
- * Services resource (read-only): the organization's services, each with the
+ * Services resource: the organization's services, each with the
  * selector that chooses it for a waybill. With `rateCards` this is the
  * organization's price list — e.g. an agent's route tiers, each a service whose
  * selector tests the route and a chargeable-weight band.
@@ -3699,6 +3729,25 @@ declare class Services {
     list(params?: ListServicesParams): Promise<Service[]>;
     /** Get one of the organization's services. */
     get(id: string): Promise<Service>;
+    /**
+     * Create a transport service priced by rate cards, with the selector that
+     * chooses it for a waybill. Price it with `client.rateCards.create`. A name
+     * already in use is refused with `409` (`code: 'service_name_exists'`).
+     *
+     * @example
+     * ```typescript
+     * // One tier of a route's price list: up to 30 kg on the route.
+     * const tier = await client.services.create({
+     *   name: '泰国陆运 0–30 kg',
+     *   type: 'ltl_transport',
+     *   selector: { conditions: [
+     *     { field: 'route_id', operator: 'equals', value: route.id },
+     *     { field: 'chargeable_weight', operator: 'less_than_or_equal', value: 30 },
+     *   ] },
+     * });
+     * ```
+     */
+    create(data: CreateServiceRequest): Promise<Service>;
     /**
      * The sellers one of the organization's FTL services resells, each with the
      * organization's markup over that seller's price. No seller price is returned.
@@ -4326,7 +4375,7 @@ declare class Regions {
 }
 
 /**
- * WaybillRoutes resource for querying waybill routes
+ * WaybillRoutes resource: the organization's waybill routes
  */
 declare class WaybillRoutes {
     private readonly http;
@@ -4356,6 +4405,17 @@ declare class WaybillRoutes {
      * ```
      */
     get(id: string): Promise<WaybillRouteWithLegs>;
+    /**
+     * Create a route. `code` is unique within the organization: a code already in
+     * use is refused with `409` (`code: 'route_code_exists'`). Legs are added in
+     * the TMS route settings.
+     *
+     * @example
+     * ```typescript
+     * const route = await client.waybillRoutes.create({ code: 'TH-LAND', name: '泰国陆运', description: '7–10 天' });
+     * ```
+     */
+    create(data: CreateWaybillRouteRequest): Promise<WaybillRoute>;
 }
 
 /**
@@ -5008,4 +5068,4 @@ declare class TMSClient {
     withLanguage(language?: TMSLanguage): TMSClient;
 }
 
-export { type AddPackageRequest, type AddPackageResponse, type AddSenderAccountMarkerRequest, type AdditionalService, Address, type AddressResolveByCoords, type AddressResolveByText, type AddressResolveByUrl, type AddressResolveOptions, type AddressResolveRequest, type AddressType, type AllocateWaybillNumberResponse, type AppliedCredit, type AttachSlipRequest, type AvailablePaymentMethod, type BankAccountAvailability, BankAccounts, type BankSlip, type BankTransferInstructions, type BatchLabelRequest, type BillingByServiceParams, type BillingByServiceReport, type BillingCycle, type BillingCycleRun, type BillingEmailRequest, type BillingProfile, BillingProfiles, type BillingRecord, type BillingStatus, type BillingType, Billings, type CancelLastMileRequest, type Carrier, CarrierAccounts, type ConsolidateWaybillsRequest, type ConsolidateWaybillsResponse, type CreateAdditionalServicesRequest, type CreateBankAccountRequest, type CreateBankSlipRequest, type CreateBillingProfileRequest, type CreateBillingRequest, type CreateDeliveryEventRequest, type CreateInvoiceRequest, type CreateOrganizationUnitRequest, type CreatePaymentRequest, type CreateProductCategoryRequest, type CreateQuoteRequest, type CreateQuoteResponse, type CreateRateCardRequest, type CreateSenderAccountRecipientAddress, type CreateSenderAccountRecipientRequest, type CreateSenderAccountRequest, type CreateShippingFeeRequest, type CreateWaybillRequest, type CreateWaybillResponse, type CycleRunStatus, type DateRangeParams, type DeliveryEvent, type DeliveryEventType, DeliveryEvents, type FlashPayAppResponse, type FlashPayQRResponse, type FlashPayRequest, type FlashPayResponse, type FlashPayType, type GeocodeSource, type GetLabelParams, type ImportSenderAccountRow, type ImportSenderAccountsRequest, type ImportSenderAccountsResponse, type Invoice, type InvoiceLineItem, type InvoiceStatus, Invoices, type IssueInvoiceRequest, type LabelFormat, type LabelSize, type LabelWithInfo, type LastMileCancellation, type LastMileCancellationFeeRequest, type LastMileOrder, type LastMileOrderSummary, type ListAllMarkersParams, type ListBillingProfilesParams, type ListBillingsParams, type ListCycleRunsParams, type ListInvoicesParams, type ListOrganizationUnitsParams, type ListPaymentsParams, type ListProductCategoriesParams, type ListRateCardsParams, type ListReceivablesParams, type ListReceivablesResponse, type ListRegionsParams, type ListSenderAccountRecipientsParams, type ListSenderAccountsParams, type ListServicesParams, type ListWalletTransactionsParams, type ListWaybillRoutesParams, type ManagedBankAccount, type OrderLastMileRequest, type Organization, type OrganizationUnit, type OrganizationUnitAddress, type OrganizationUnitType, OrganizationUnits, Organizations, type OutstandingInvoicesParams, type OutstandingInvoicesReport, type PackageLabelOcrParams, type PackageLabelOcrResponse, type PackageLabelOcrResult, type PaginatedResponse, type PaginationParams, type Parcel, type PayInvoiceWithWalletRequest, type PayInvoiceWithWalletResponse, type Payment, type PaymentAllocation, type PaymentHistoryParams, type PaymentHistoryReport, type PaymentMethod, type PaymentMethodUnavailableReason, type PaymentMethodsParams, type PaymentMethodsResponse, type PaymentMode, type PaymentStatus, type PaymentTerms, Payments, type PodUploadToken, type PrepaidPayment, type Product, ProductCategories, type ProductCategory, type ProductCategoryTreeNode, type PublicBankAccount, type QuoteAddress, type QuoteBreakdownLine, type QuoteItem, type QuoteServiceType, Quotes, type RateCard, RateCards, type ReceivablesAging, type ReceivablesAgingCurrency, type ReceivablesBalance, type ReceivablesSummary, type ReceivedPayment, type ReceivedPaymentMethod, type ReceivingChannel, type RecipientAddress, type RecipientInput, type RecordPrepaidPaymentRequest, type RecordReceivedPaymentRequest, type RegionCity, type RegionDistrict, type RegionHierarchy, type RegionProvince, Regions, type RemoveSenderAccountMarkerResponse, type ReplaceAllocationsRequest, type ReportDateRangeParams, type ReportPeriod, Reports, type ResolvedAddress, type RevenueSummaryParams, type RevenueSummaryReport, type SellerBinding, type SendEmailRequest, type SendInvoiceEmailRequest, type SenderAccount, type SenderAccountMarker, type SenderAccountOwnershipRequest, type SenderAccountOwnershipResponse, type SenderAccountReceivables, type SenderAccountRecipient, SenderAccounts, type Service, type ServiceSelector, type ServiceSelectorCondition, Services, ShippingFee, type ShippingFeeBreakdownLine, type ShippingFeeDimensions, type ShippingFeeResponse, type SlipUploadToken, type SplitPackageRequest, type SplitPackageResponse, type SplitPart, type StoredPaymentMethod, TMSApiError, TMSClient, type TMSClientConfig, type TMSError, type TMSLanguage, type TopUpWalletRequest, type TrackingRoute, type TriggerCycleRequest, type UpdateAdditionalServiceRequest, type UpdateBankAccountRequest, type UpdateBillingProfileRequest, type UpdateBillingRequest, type UpdateInvoiceRequest, type UpdateOrganizationRequest, type UpdateOrganizationUnitRequest, type UpdatePackageRequest, type UpdatePackageResponse, type UpdatePaymentRequest, type UpdateProductCategoryRequest, type UpdateRateCardRequest, type UpdateSellerMarkupRequest, type UpdateSenderAccountRecipientRequest, type UpdateSenderAccountRequest, type VerifyBankSlipRequest, type VoidQuoteResult, type WalletBalance, type WalletTopUpAppResponse, type WalletTopUpQRResponse, type WalletTopUpResponse, type WalletTransaction, type WalletTransactionType, type WalletTransactionsResponse, Wallets, type WaybillAddress, type WaybillBillingRecord, type WaybillDelegation, type WaybillDetails, type WaybillEvents, type WaybillListParams, type WaybillPackage, type WaybillPackageSummary, type WaybillRecipient, type WaybillRoute, type WaybillRouteLeg, type WaybillRouteUnit, type WaybillRouteUnitAddress, type WaybillRouteWithLegs, WaybillRoutes, type WaybillServiceCount, type WaybillServiceCountParams, type WaybillSummary, Waybills, canonicalizeJson, generateKeyedSignature, generateNonce, generateSignature, getTimestamp, verifyWebhookSignature };
+export { type AddPackageRequest, type AddPackageResponse, type AddSenderAccountMarkerRequest, type AdditionalService, Address, type AddressResolveByCoords, type AddressResolveByText, type AddressResolveByUrl, type AddressResolveOptions, type AddressResolveRequest, type AddressType, type AllocateWaybillNumberResponse, type AppliedCredit, type AttachSlipRequest, type AvailablePaymentMethod, type BankAccountAvailability, BankAccounts, type BankSlip, type BankTransferInstructions, type BatchLabelRequest, type BillingByServiceParams, type BillingByServiceReport, type BillingCycle, type BillingCycleRun, type BillingEmailRequest, type BillingProfile, BillingProfiles, type BillingRecord, type BillingStatus, type BillingType, Billings, type CancelLastMileRequest, type Carrier, CarrierAccounts, type ConsolidateWaybillsRequest, type ConsolidateWaybillsResponse, type CreateAdditionalServicesRequest, type CreateBankAccountRequest, type CreateBankSlipRequest, type CreateBillingProfileRequest, type CreateBillingRequest, type CreateDeliveryEventRequest, type CreateInvoiceRequest, type CreateOrganizationUnitRequest, type CreatePaymentRequest, type CreateProductCategoryRequest, type CreateQuoteRequest, type CreateQuoteResponse, type CreateRateCardRequest, type CreateSenderAccountRecipientAddress, type CreateSenderAccountRecipientRequest, type CreateSenderAccountRequest, type CreateServiceRequest, type CreateShippingFeeRequest, type CreateWaybillRequest, type CreateWaybillResponse, type CreateWaybillRouteRequest, type CycleRunStatus, type DateRangeParams, type DeliveryEvent, type DeliveryEventType, DeliveryEvents, type FlashPayAppResponse, type FlashPayQRResponse, type FlashPayRequest, type FlashPayResponse, type FlashPayType, type GeocodeSource, type GetLabelParams, type ImportSenderAccountRow, type ImportSenderAccountsRequest, type ImportSenderAccountsResponse, type Invoice, type InvoiceLineItem, type InvoiceStatus, Invoices, type IssueInvoiceRequest, type LabelFormat, type LabelSize, type LabelWithInfo, type LastMileCancellation, type LastMileCancellationFeeRequest, type LastMileOrder, type LastMileOrderSummary, type ListAllMarkersParams, type ListBillingProfilesParams, type ListBillingsParams, type ListCycleRunsParams, type ListInvoicesParams, type ListOrganizationUnitsParams, type ListPaymentsParams, type ListProductCategoriesParams, type ListRateCardsParams, type ListReceivablesParams, type ListReceivablesResponse, type ListRegionsParams, type ListSenderAccountRecipientsParams, type ListSenderAccountsParams, type ListServicesParams, type ListWalletTransactionsParams, type ListWaybillRoutesParams, type ManagedBankAccount, type OrderLastMileRequest, type Organization, type OrganizationUnit, type OrganizationUnitAddress, type OrganizationUnitType, OrganizationUnits, Organizations, type OutstandingInvoicesParams, type OutstandingInvoicesReport, type PackageLabelOcrParams, type PackageLabelOcrResponse, type PackageLabelOcrResult, type PaginatedResponse, type PaginationParams, type Parcel, type PayInvoiceWithWalletRequest, type PayInvoiceWithWalletResponse, type Payment, type PaymentAllocation, type PaymentHistoryParams, type PaymentHistoryReport, type PaymentMethod, type PaymentMethodUnavailableReason, type PaymentMethodsParams, type PaymentMethodsResponse, type PaymentMode, type PaymentStatus, type PaymentTerms, Payments, type PodUploadToken, type PrepaidPayment, type Product, ProductCategories, type ProductCategory, type ProductCategoryTreeNode, type PublicBankAccount, type QuoteAddress, type QuoteBreakdownLine, type QuoteItem, type QuoteServiceType, Quotes, type RateCard, RateCards, type ReceivablesAging, type ReceivablesAgingCurrency, type ReceivablesBalance, type ReceivablesSummary, type ReceivedPayment, type ReceivedPaymentMethod, type ReceivingChannel, type RecipientAddress, type RecipientInput, type RecordPrepaidPaymentRequest, type RecordReceivedPaymentRequest, type RegionCity, type RegionDistrict, type RegionHierarchy, type RegionProvince, Regions, type RemoveSenderAccountMarkerResponse, type ReplaceAllocationsRequest, type ReportDateRangeParams, type ReportPeriod, Reports, type ResolvedAddress, type RevenueSummaryParams, type RevenueSummaryReport, type SellerBinding, type SendEmailRequest, type SendInvoiceEmailRequest, type SenderAccount, type SenderAccountMarker, type SenderAccountOwnershipRequest, type SenderAccountOwnershipResponse, type SenderAccountReceivables, type SenderAccountRecipient, SenderAccounts, type Service, type ServiceSelector, type ServiceSelectorCondition, Services, ShippingFee, type ShippingFeeBreakdownLine, type ShippingFeeDimensions, type ShippingFeeResponse, type SlipUploadToken, type SplitPackageRequest, type SplitPackageResponse, type SplitPart, type StoredPaymentMethod, TMSApiError, TMSClient, type TMSClientConfig, type TMSError, type TMSLanguage, type TopUpWalletRequest, type TrackingRoute, type TriggerCycleRequest, type UpdateAdditionalServiceRequest, type UpdateBankAccountRequest, type UpdateBillingProfileRequest, type UpdateBillingRequest, type UpdateInvoiceRequest, type UpdateOrganizationRequest, type UpdateOrganizationUnitRequest, type UpdatePackageRequest, type UpdatePackageResponse, type UpdatePaymentRequest, type UpdateProductCategoryRequest, type UpdateRateCardRequest, type UpdateSellerMarkupRequest, type UpdateSenderAccountRecipientRequest, type UpdateSenderAccountRequest, type VerifyBankSlipRequest, type VoidQuoteResult, type WalletBalance, type WalletTopUpAppResponse, type WalletTopUpQRResponse, type WalletTopUpResponse, type WalletTransaction, type WalletTransactionType, type WalletTransactionsResponse, Wallets, type WaybillAddress, type WaybillBillingRecord, type WaybillDelegation, type WaybillDetails, type WaybillEvents, type WaybillListParams, type WaybillPackage, type WaybillPackageSummary, type WaybillRecipient, type WaybillRoute, type WaybillRouteLeg, type WaybillRouteUnit, type WaybillRouteUnitAddress, type WaybillRouteWithLegs, WaybillRoutes, type WaybillServiceCount, type WaybillServiceCountParams, type WaybillSummary, Waybills, canonicalizeJson, generateKeyedSignature, generateNonce, generateSignature, getTimestamp, verifyWebhookSignature };

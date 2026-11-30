@@ -198,6 +198,7 @@ export type {
   ServiceSelector,
   ServiceSelectorCondition,
   ListServicesParams,
+  CreateServiceRequest,
 
   // Waybill Routes
   WaybillRouteUnitAddress,
@@ -206,6 +207,7 @@ export type {
   WaybillRouteWithLegs,
   WaybillRouteLeg,
   ListWaybillRoutesParams,
+  CreateWaybillRouteRequest,
 
   // Regions
   RegionDistrict,
