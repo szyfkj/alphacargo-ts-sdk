@@ -353,10 +353,13 @@ const app = await client.payments.initiateFlashPay({
 ### Rate Cards
 
 ```typescript
-// List rate cards
+// List rate cards: one page (50 unless pageSize says otherwise)
 const rateCards = await client.rateCards.list({
   service_id: 'service-uuid'
 });
+
+// Every rate card, read page by page
+const allRateCards = await client.rateCards.listAll();
 
 // Create a rate card
 const rateCard = await client.rateCards.create({

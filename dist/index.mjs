@@ -1501,7 +1501,8 @@ var RateCards = class {
    * List rate cards with optional filters
    *
    * @param params - Query parameters for filtering
-   * @returns A page of rate cards (`data`, `total`, `page`, …), newest first
+   * @returns A page of rate cards (`data`, `total`, `page`, …), newest first;
+   *   `page` and `pageSize` choose the page, `listAll` reads all of them
    *
    * @example
    * ```typescript
@@ -1512,6 +1513,28 @@ var RateCards = class {
    */
   async list(params) {
     return this.http.get("/rate-cards", params);
+  }
+  /**
+   * Every rate card that matches, read page by page. `list` returns one page
+   * (50 cards unless `pageSize` says otherwise), and a price list with a card
+   * per tier is usually more than that.
+   *
+   * @param params - The filters of `list`
+   * @returns All matching rate cards, newest first
+   *
+   * @example
+   * ```typescript
+   * const cards = await client.rateCards.listAll();
+   * ```
+   */
+  async listAll(params) {
+    const cards = /* @__PURE__ */ new Map();
+    for (let page = 1; ; page++) {
+      const result = await this.list({ ...params, page, pageSize: 100 });
+      for (const card of result.data) cards.set(card.id, card);
+      if (page >= result.totalPages || result.data.length === 0 || result.page !== page) break;
+    }
+    return [...cards.values()];
   }
   /**
    * Get a single rate card by ID

@@ -1443,6 +1443,10 @@ export interface ListRateCardsParams {
   contractor_id?: string;
   route_id?: string;
   route_leg_id?: string;
+  /** Page number, from 1 (default 1). */
+  page?: number;
+  /** Cards per page (default 50, at most 100). */
+  pageSize?: number;
 }
 
 // ============================================================================

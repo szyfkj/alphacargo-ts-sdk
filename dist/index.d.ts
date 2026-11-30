@@ -1366,6 +1366,10 @@ interface ListRateCardsParams {
     contractor_id?: string;
     route_id?: string;
     route_leg_id?: string;
+    /** Page number, from 1 (default 1). */
+    page?: number;
+    /** Cards per page (default 50, at most 100). */
+    pageSize?: number;
 }
 interface SenderAccount {
     id: string;
@@ -3643,7 +3647,8 @@ declare class RateCards {
      * List rate cards with optional filters
      *
      * @param params - Query parameters for filtering
-     * @returns A page of rate cards (`data`, `total`, `page`, …), newest first
+     * @returns A page of rate cards (`data`, `total`, `page`, …), newest first;
+     *   `page` and `pageSize` choose the page, `listAll` reads all of them
      *
      * @example
      * ```typescript
@@ -3653,6 +3658,20 @@ declare class RateCards {
      * ```
      */
     list(params?: ListRateCardsParams): Promise<PaginatedResponse<RateCard>>;
+    /**
+     * Every rate card that matches, read page by page. `list` returns one page
+     * (50 cards unless `pageSize` says otherwise), and a price list with a card
+     * per tier is usually more than that.
+     *
+     * @param params - The filters of `list`
+     * @returns All matching rate cards, newest first
+     *
+     * @example
+     * ```typescript
+     * const cards = await client.rateCards.listAll();
+     * ```
+     */
+    listAll(params?: Omit<ListRateCardsParams, 'page' | 'pageSize'>): Promise<RateCard[]>;
     /**
      * Get a single rate card by ID
      *
