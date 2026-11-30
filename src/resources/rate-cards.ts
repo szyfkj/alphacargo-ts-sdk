@@ -36,6 +36,11 @@ export class RateCards {
    * (50 cards unless `pageSize` says otherwise), and a price list with a card
    * per tier is usually more than that.
    *
+   * The pages are read one after another, newest first, and not as one
+   * snapshot: each card comes back once, but a card deleted while the read is
+   * under way can make a card of a later page be skipped. Read again where
+   * the list must be complete while someone is editing it.
+   *
    * @param params - The filters of `list`
    * @returns All matching rate cards, newest first
    *
