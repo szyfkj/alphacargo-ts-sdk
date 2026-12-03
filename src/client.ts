@@ -17,6 +17,7 @@ import {
   Organizations,
   OrganizationUnits,
   ProductCategories,
+  SenderAccountTypes,
   Wallets,
   Quotes,
   Address,
@@ -136,6 +137,11 @@ export class TMSClient {
   public readonly productCategories: ProductCategories;
 
   /**
+   * SenderAccountTypes resource: the organization's customer segments
+   */
+  public readonly senderAccountTypes: SenderAccountTypes;
+
+  /**
    * Wallets resource for prepaid deposit balances (top-up, pay, transactions)
    */
   public readonly wallets: Wallets;
@@ -202,6 +208,7 @@ export class TMSClient {
     this.organizations = new Organizations(this.http);
     this.organizationUnits = new OrganizationUnits(this.http);
     this.productCategories = new ProductCategories(this.http);
+    this.senderAccountTypes = new SenderAccountTypes(this.http);
     this.wallets = new Wallets(this.http);
     this.quotes = new Quotes(this.http);
     this.address = new Address(this.http);

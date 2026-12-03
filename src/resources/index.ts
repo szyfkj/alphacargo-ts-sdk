@@ -13,6 +13,7 @@ export { WaybillRoutes } from './waybill-routes';
 export { Organizations } from './organizations';
 export { OrganizationUnits } from './organization-units';
 export { ProductCategories } from './product-categories';
+export { SenderAccountTypes } from './sender-account-types';
 export { BankAccounts } from './bank-accounts';
 export { Wallets } from './wallets';
 export { Quotes } from './quotes';

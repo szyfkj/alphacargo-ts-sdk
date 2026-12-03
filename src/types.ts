@@ -2240,6 +2240,32 @@ export interface ListOrganizationUnitsParams {
 // Product Category Types
 // ============================================================================
 
+/** A customer segment of the organization. `key` is what sender accounts, billing profiles and rate cards store. */
+export interface SenderAccountType {
+  id: string;
+  organization_id: string;
+  key: string;
+  label: string;
+  is_active: boolean;
+  sort_order: number;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface CreateSenderAccountTypeRequest {
+  label: string;
+  /** Lowercase letters, numbers and hyphens. Generated when left out. */
+  key?: string;
+  sort_order?: number;
+  is_active?: boolean;
+}
+
+export interface UpdateSenderAccountTypeRequest {
+  label?: string;
+  sort_order?: number;
+  is_active?: boolean;
+}
+
 export interface ProductCategory {
   id: string;
   organization_id: string;

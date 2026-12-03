@@ -2681,6 +2681,45 @@ var ProductCategories = class {
   }
 };
 
+// src/resources/sender-account-types.ts
+var SenderAccountTypes = class {
+  constructor(http) {
+    this.http = http;
+  }
+  /**
+   * List the organization's types, in their order.
+   *
+   * @example
+   * ```typescript
+   * const { data } = await client.senderAccountTypes.list({ is_active: true });
+   * ```
+   */
+  async list(params) {
+    return this.http.get("/sender-account-types", params);
+  }
+  /**
+   * Add a type. Leave `key` out to have one generated (a name in Chinese or
+   * Thai has no lowercase ASCII key to offer).
+   *
+   * @example
+   * ```typescript
+   * const type = await client.senderAccountTypes.create({ label: '老客户' });
+   * console.log(type.key); // e.g. "t-3f9a1c0e"
+   * ```
+   */
+  async create(data) {
+    return this.http.post("/sender-account-types", data);
+  }
+  /** Change a type's label, order or whether it is active. The key never changes. */
+  async update(id, data) {
+    return this.http.patch(`/sender-account-types/${encodeURIComponent(id)}`, data);
+  }
+  /** Remove a type nothing names (409 `type_in_use` otherwise). */
+  async delete(id) {
+    await this.http.delete(`/sender-account-types/${encodeURIComponent(id)}`);
+  }
+};
+
 // src/resources/bank-accounts.ts
 var BankAccounts = class {
   constructor(http) {
@@ -3034,6 +3073,7 @@ var TMSClient = class _TMSClient {
     this.organizations = new Organizations(this.http);
     this.organizationUnits = new OrganizationUnits(this.http);
     this.productCategories = new ProductCategories(this.http);
+    this.senderAccountTypes = new SenderAccountTypes(this.http);
     this.wallets = new Wallets(this.http);
     this.quotes = new Quotes(this.http);
     this.address = new Address(this.http);
@@ -3083,6 +3123,7 @@ export {
   RateCards,
   Regions,
   Reports,
+  SenderAccountTypes,
   SenderAccounts,
   Services,
   ShippingFee,
