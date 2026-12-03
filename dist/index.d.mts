@@ -1366,6 +1366,8 @@ interface ListRateCardsParams {
     contractor_id?: string;
     route_id?: string;
     route_leg_id?: string;
+    /** Only the cards of this customer type (a sender account type's key). */
+    sender_account_type?: string;
     /** Page number, from 1 (default 1). */
     page?: number;
     /** Cards per page (default 50, at most 100). */
@@ -2253,6 +2255,13 @@ interface CreateShippingFeeRequest {
     before_consolidation_route_id?: string | null;
     /** The customer: its type selects customer-type services and rate cards. */
     sender_account_id?: string;
+    /**
+     * A customer type (a sender account type's key, e.g. `wholesale`), to price
+     * for a kind of customer when there is no customer yet. `sender_account_id`
+     * wins when both are sent; a type with no rate card of its own gets the
+     * general price.
+     */
+    sender_account_type?: string;
     /** Waybill tags, for service selectors that test them. */
     tags?: string[];
     /** Product category, for service selectors that test it. */
