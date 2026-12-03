@@ -1,5 +1,5 @@
 import { HttpClient } from '../utils';
-import type { Service, ListServicesParams, CreateServiceRequest, SellerBinding, UpdateSellerMarkupRequest } from '../types';
+import type { Service, ListServicesParams, CreateServiceRequest, UpdateServiceRequest, SellerBinding, UpdateSellerMarkupRequest } from '../types';
 
 /**
  * Services resource: the organization's services, each with the
@@ -49,6 +49,29 @@ export class Services {
    */
   async create(data: CreateServiceRequest): Promise<Service> {
     return this.http.post<Service>('/services', data as unknown as Record<string, unknown>);
+  }
+
+  /**
+   * Change a service: its name, rounding, what its selector tests, or retire it.
+   *
+   * @example
+   * ```typescript
+   * // Move a weight band's upper bound from 30 kg to 50 kg
+   * await client.services.update(id, { selector: { conditions: [
+   *   { field: 'route_id', operator: 'equals', value: route.id },
+   *   { field: 'chargeable_weight', operator: 'less_than_or_equal', value: 50 },
+   * ] } });
+   * // Retire a service that waybills were priced on
+   * await client.services.update(id, { is_active: false });
+   * ```
+   */
+  async update(id: string, data: UpdateServiceRequest): Promise<Service> {
+    return this.http.patch<Service>(`/services/${encodeURIComponent(id)}`, data as unknown as Record<string, unknown>);
+  }
+
+  /** Remove a service nothing names, with its rate cards and its own selector (409 `service_in_use` otherwise: retire it). */
+  async delete(id: string): Promise<void> {
+    await this.http.delete(`/services/${encodeURIComponent(id)}`);
   }
 
   /**

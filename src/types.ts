@@ -1796,6 +1796,8 @@ export interface Service {
   /** Several matching cards: charge the dearest, not the cheapest. */
   charge_up: boolean;
   fulfillment_phase: string;
+  /** false: retired. Never selected for a waybill or a quote; kept for what already names it. */
+  is_active: boolean;
   /** null when no selector chooses the service (it is picked explicitly or as the default). */
   selector: ServiceSelector | null;
   created_at: string;
@@ -1818,6 +1820,19 @@ export interface CreateServiceRequest {
   selector?: {
     conditions: Array<{ field: string; operator: string; value: string | number | string[] | number[] }>;
     /** Among selectors that match, the higher priority wins. Default 0. */
+    priority?: number;
+  };
+}
+
+export interface UpdateServiceRequest {
+  name?: string;
+  description?: string | null;
+  round_up?: boolean;
+  /** false retires the service: it is never selected again and stays on what already names it. */
+  is_active?: boolean;
+  /** Replaces what chooses the service for a waybill. It cannot be removed: a service without a selector is the fallback. */
+  selector?: {
+    conditions: ServiceSelector['conditions'];
     priority?: number;
   };
 }

@@ -1647,6 +1647,27 @@ var Services = class {
     return this.http.post("/services", data);
   }
   /**
+   * Change a service: its name, rounding, what its selector tests, or retire it.
+   *
+   * @example
+   * ```typescript
+   * // Move a weight band's upper bound from 30 kg to 50 kg
+   * await client.services.update(id, { selector: { conditions: [
+   *   { field: 'route_id', operator: 'equals', value: route.id },
+   *   { field: 'chargeable_weight', operator: 'less_than_or_equal', value: 50 },
+   * ] } });
+   * // Retire a service that waybills were priced on
+   * await client.services.update(id, { is_active: false });
+   * ```
+   */
+  async update(id, data) {
+    return this.http.patch(`/services/${encodeURIComponent(id)}`, data);
+  }
+  /** Remove a service nothing names, with its rate cards and its own selector (409 `service_in_use` otherwise: retire it). */
+  async delete(id) {
+    await this.http.delete(`/services/${encodeURIComponent(id)}`);
+  }
+  /**
    * The sellers one of the organization's FTL services resells, each with the
    * organization's markup over that seller's price. No seller price is returned.
    */

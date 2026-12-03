@@ -200,6 +200,7 @@ export type {
   ServiceSelectorCondition,
   ListServicesParams,
   CreateServiceRequest,
+  UpdateServiceRequest,
 
   // Waybill Routes
   WaybillRouteUnitAddress,
