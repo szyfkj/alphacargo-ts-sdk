@@ -2589,6 +2589,26 @@ var Organizations = class {
   async update(data) {
     return this.http.patch("/organizations", data);
   }
+  /**
+   * Change the organization's own name and logo. Works with the organization's
+   * API key (a signed call); a session needs the organization-settings
+   * permission. The logo shows in the TMS app's header and on the tracking page.
+   *
+   * @example
+   * ```typescript
+   * import { readFileSync } from 'fs';
+   * const logo = readFileSync('logo.png').toString('base64');
+   * const profile = await client.organizations.updateProfile({
+   *   name: '阿明物流',
+   *   logo: { content_type: 'image/png', data: logo },
+   * });
+   * // Remove the logo
+   * await client.organizations.updateProfile({ logo: null });
+   * ```
+   */
+  async updateProfile(data) {
+    return this.http.patch("/organizations/profile", data);
+  }
 };
 
 // src/resources/organization-units.ts

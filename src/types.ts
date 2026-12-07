@@ -2178,6 +2178,20 @@ export interface UpdateOrganizationRequest {
   metadata?: Record<string, unknown>;
 }
 
+/** The organization's own name and logo (`organizations.updateProfile`). */
+export interface UpdateOrganizationProfileRequest {
+  /** The organization's name, as its customers see it. Names are unique across the TMS: 409 `organization_name_taken`. */
+  name?: string;
+  /** A new logo (PNG, JPEG or WebP, base64, 512 KB at most decoded), or null to remove it. 422 `logo_invalid`. */
+  logo?: { content_type: 'image/png' | 'image/jpeg' | 'image/webp'; data: string } | null;
+}
+
+/** The organization's name and logo after `organizations.updateProfile`. */
+export interface OrganizationProfile {
+  name: string;
+  logo_url: string | null;
+}
+
 // ============================================================================
 // Organization Unit Types
 // ============================================================================

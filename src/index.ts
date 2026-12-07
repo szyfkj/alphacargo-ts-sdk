@@ -230,6 +230,8 @@ export type {
   // Organization
   Organization,
   UpdateOrganizationRequest,
+  UpdateOrganizationProfileRequest,
+  OrganizationProfile,
 
   // Organization Unit
   OrganizationUnitType,
