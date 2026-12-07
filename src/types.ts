@@ -600,6 +600,13 @@ export interface ConsolidateWaybillsRequest {
   route_id?: string;
   notes?: string;
   tags?: string[];
+  /**
+   * Default `false`: the master is only created in the TMS, and the WMS is asked to
+   * consolidate later by a "Waybill Paid" automation rule calling
+   * `POST /api/integrations/alpha-wms/consolidate`. `true`: the WMS consolidation is
+   * requested right after the master is created.
+   */
+  request_wms_consolidation?: boolean;
 }
 
 export interface ConsolidateWaybillsResponse {
