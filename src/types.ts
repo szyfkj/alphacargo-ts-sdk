@@ -1849,6 +1849,47 @@ export interface ListServicesParams {
   type?: string;
 }
 
+/** What is known about cargo before it is weighed. Fields as in a shipping-fee request. */
+export interface SelectableServicesRequest {
+  /** Recipient postal code: resolves the delivery route. */
+  destination_postal_code?: string;
+  /** ISO country of the destination. Defaults to `TH`. */
+  country?: string;
+  /** The organization's before-consolidation route, when it has one. */
+  before_consolidation_route_id?: string | null;
+  /** The customer; its type is tested by customer-type selectors. */
+  sender_account_id?: string;
+  /** A customer type's key, when there is no customer yet. */
+  sender_account_type?: string;
+  /** Waybill tags, for selectors that test them. */
+  tags?: string[];
+  /** Product category, for selectors and category allow-lists. */
+  product_category_id?: string;
+}
+
+export interface SelectableService {
+  /** The service to name in a quote or a waybill; the first band of a banded offer. */
+  id: string;
+  /** The service's name; for a banded offer, what its bands' names have in common. */
+  name: string;
+  description: string | null;
+  /** `ftl_transport` or `ltl_transport`; add-on services are never listed. */
+  type: string;
+  /**
+   * Every service behind this choice: `[id]`, or all bands of a banded offer
+   * (services whose selectors differ only in weight, volume, piece count or
+   * dimensions). Naming any of them quotes and bills the band that fits.
+   */
+  service_ids: string[];
+}
+
+export interface SelectableServicesResponse {
+  /** The choices the customer has, the highest selector priority first. */
+  services: SelectableService[];
+  /** The routes the request resolved to; empty when none did. */
+  route_ids: string[];
+}
+
 export interface WaybillRoute {
   id: string;
   code: string;

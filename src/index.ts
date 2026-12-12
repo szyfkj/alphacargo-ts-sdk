@@ -199,6 +199,9 @@ export type {
   ServiceSelector,
   ServiceSelectorCondition,
   ListServicesParams,
+  SelectableServicesRequest,
+  SelectableService,
+  SelectableServicesResponse,
   CreateServiceRequest,
   UpdateServiceRequest,
 

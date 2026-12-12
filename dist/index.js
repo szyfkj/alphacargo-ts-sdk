@@ -1676,6 +1676,27 @@ var Services = class {
   async list(params) {
     return this.http.get("/services", params);
   }
+  /**
+   * The transport services a customer can choose for cargo going to a
+   * destination, before it is weighed: for a consolidation request or a fee
+   * calculator. A service is listed when its selector still admits the cargo on
+   * what is known by then (route, customer type, category, tags); conditions on
+   * weight, volume or piece count are left open, so every weight band of a line
+   * is listed. Pass the chosen `id` as `service_id` when quoting or creating the
+   * waybill: the selectors may still replace it with its sibling band.
+   *
+   * @example
+   * ```typescript
+   * const { services } = await client.services.selectable({
+   *   destination_postal_code: '10110',
+   *   country: 'TH',
+   *   sender_account_id: customer.id,
+   * });
+   * ```
+   */
+  async selectable(data = {}) {
+    return this.http.post("/services/selectable", data);
+  }
   /** Get one of the organization's services. */
   async get(id) {
     return this.http.get(`/services/${encodeURIComponent(id)}`);
