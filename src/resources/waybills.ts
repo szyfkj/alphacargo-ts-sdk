@@ -81,6 +81,9 @@ export class Waybills {
     if (params && 'reference_no' in params && params.reference_no === null) {
       query.reference_no = '';
     }
+    if (Array.isArray(params?.consolidation_states)) {
+      query.consolidation_states = params.consolidation_states.join(',');
+    }
     return this.http.getWithSignature<PaginatedResponse<WaybillSummary>>('/waybills', query);
   }
 

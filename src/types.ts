@@ -262,6 +262,37 @@ export interface WaybillListParams extends PaginationParams {
   payment_status?: string;
   /** Filter by consolidation status. `true` = only consolidation parents, `false` = exclude them, omit = no filter. */
   is_consolidated?: boolean;
+  /**
+   * Filter by a waybill's consolidation state (any of): `none` (in no consolidated
+   * waybill), `requested` (in one the warehouse has not packed yet), `packed` (in one
+   * with packages). `['none', 'requested']` leaves out parcels already packed into boxes.
+   * An array or a comma-separated string.
+   */
+  consolidation_states?: ConsolidationState[] | string;
+}
+
+/** A waybill's consolidation state, for {@link WaybillListParams.consolidation_states}. */
+export type ConsolidationState = 'none' | 'requested' | 'packed';
+
+/**
+ * The consolidated waybill a waybill is in. Only one that is not canceled and that
+ * your organization is on.
+ */
+export interface ConsolidatedInto {
+  waybill_no: string;
+  status: string;
+  /** Its packages (boxes); 0 while the warehouse has not packed it (a consolidation request not yet packed). */
+  package_count: number;
+}
+
+/** A waybill consolidated into a consolidated waybill (one your organization is on). */
+export interface ConsolidatedOriginal {
+  waybill_no: string;
+  external_waybill_no: string | null;
+  status: string;
+  /** kg */
+  weight: number | null;
+  product_category: string | null;
 }
 
 /** Lightweight waybill summary returned by the list endpoint (query_waybills_optimized) */
@@ -293,6 +324,8 @@ export interface WaybillSummary {
   payment_status?: string;
   /** True when this waybill is a consolidation parent (a master created by waybill consolidation). */
   is_consolidated?: boolean;
+  /** The consolidated waybill this waybill is in, or null. */
+  consolidated_into?: ConsolidatedInto | null;
 }
 
 /**
@@ -300,7 +333,7 @@ export interface WaybillSummary {
  * WaybillListParams but without pagination — the count endpoint aggregates the
  * whole matching set.
  */
-export type WaybillServiceCountParams = Omit<WaybillListParams, keyof PaginationParams>;
+export type WaybillServiceCountParams = Omit<WaybillListParams, keyof PaginationParams | 'consolidation_states'>;
 
 /**
  * One row of the service-count aggregation: how many waybills resolve to a given
@@ -331,6 +364,18 @@ export interface WaybillRecipient {
   address?: WaybillAddress;
 }
 
+/** A courier's number for a package. */
+export interface WaybillPackageSupplement {
+  /** The courier's tracking number. */
+  sub_package_no?: string | null;
+  /**
+   * The courier that issued `sub_package_no`, e.g. `jnt_express_vn`, `flash_express`;
+   * null when not known (numbers recorded before December 2026).
+   */
+  provider?: string | null;
+  [key: string]: unknown;
+}
+
 export interface WaybillPackageSummary {
   id: string;
   package_no: string;
@@ -343,6 +388,9 @@ export interface WaybillPackageSummary {
   products?: unknown[];
   metadata?: unknown;
   sub_package_no?: string;
+  /** The courier's numbers for the package, once a courier order is booked. */
+  supplements?: WaybillPackageSupplement[];
+  photos?: string[] | null;
   events?: unknown[];
 }
 
@@ -378,6 +426,13 @@ export interface WaybillDetails {
   requires_signature?: boolean;
   /** A consolidated master's packing mode, as requested; `null` when none was stated. */
   packing_mode?: 'as_is' | 'repack' | null;
+  /** The consolidated waybill this waybill is in, or null (Get Waybill). */
+  consolidated_into?: ConsolidatedInto | null;
+  /**
+   * For a consolidated waybill: the waybills in it that your organization is on,
+   * oldest first; empty for any other waybill (Get Waybill).
+   */
+  consolidated_waybills?: ConsolidatedOriginal[];
   /** When you asked for the parcel back (`waybills.requestReturn`); it is not consolidated or sent out while set. */
   return_requested_at?: string | null;
   return_note?: string | null;

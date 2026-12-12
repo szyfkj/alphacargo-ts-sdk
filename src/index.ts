@@ -78,6 +78,10 @@ export type {
   WaybillAddress,
   WaybillRecipient,
   WaybillPackageSummary,
+  WaybillPackageSupplement,
+  ConsolidationState,
+  ConsolidatedInto,
+  ConsolidatedOriginal,
   WaybillDelegation,
 
   // Billing
