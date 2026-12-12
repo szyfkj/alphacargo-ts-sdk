@@ -376,6 +376,8 @@ export interface WaybillDetails {
   tags?: string[];
   notes?: string;
   requires_signature?: boolean;
+  /** A consolidated master's packing mode, as requested; `null` when none was stated. */
+  packing_mode?: 'as_is' | 'repack' | null;
   /** When you asked for the parcel back (`waybills.requestReturn`); it is not consolidated or sent out while set. */
   return_requested_at?: string | null;
   return_note?: string | null;
@@ -600,6 +602,12 @@ export interface ConsolidateWaybillsRequest {
   route_id?: string;
   notes?: string;
   tags?: string[];
+  /**
+   * How the warehouse packs the source waybills' parcels: `as_is` ships each as
+   * it is, `repack` lets it unpack them and split their contents across boxes.
+   * Omit to leave it to the warehouse's default.
+   */
+  packing_mode?: 'as_is' | 'repack';
   /**
    * Default `false`: the master is only created in the TMS, and the WMS is asked to
    * consolidate later by a "Waybill Paid" automation rule calling
