@@ -1974,16 +1974,27 @@ interface RevenueSummaryReport {
     }>;
     totals: Record<string, unknown>;
 }
+/** A subdistrict (tambon), despite the name. */
 interface RegionDistrict {
+    /** Name in the local language (Thai for TH). */
     name: string;
+    /** English name; null when the reference data has none. Absent from servers before SDK 2.40.0. */
+    name_en?: string | null;
     code: string;
 }
+/** A district (amphoe), despite the name. */
 interface RegionCity {
+    /** Name in the local language (Thai for TH). */
     name: string;
+    /** English name; null when the reference data has none. Absent from servers before SDK 2.40.0. */
+    name_en?: string | null;
     districts: RegionDistrict[];
 }
 interface RegionProvince {
+    /** Name in the local language (Thai for TH). */
     name: string;
+    /** English name; null when the reference data has none. Absent from servers before SDK 2.40.0. */
+    name_en?: string | null;
     cities: RegionCity[];
 }
 interface RegionHierarchy {
