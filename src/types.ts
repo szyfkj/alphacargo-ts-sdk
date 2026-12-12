@@ -963,6 +963,11 @@ export interface Payment {
   receiving_account_id?: string | null;
   /** The slip or screenshot on it, if any (list and detail). */
   bank_slip?: { id: string; verified: boolean | null } | null;
+  /**
+   * A bank transfer's receiving account and reference (`payments.get`; `null`
+   * when none was assigned, or you are not the payee). Absent for other methods.
+   */
+  instructions?: BankTransferInstructions | null;
   reference_no?: string;
   status: PaymentStatus;
   notes?: string;
@@ -1246,13 +1251,27 @@ export interface AppliedCredit {
   credit_left: Array<{ currency: string; amount: number }>;
 }
 
-/** Where to send a bank transfer, and the reference that identifies it. */
+/**
+ * Where to send a bank transfer, and the reference that identifies it
+ * (camelCase, as Create Payment, Get Payment and Pay Quote serve it).
+ */
 export interface BankTransferInstructions {
-  reference_code: string;
+  assignmentId: string;
+  /** The payer quotes it in the transfer note; `TM` + 6 characters. */
+  referenceCode: string;
+  /** Always a `bank` account. */
   account: PublicBankAccount;
   amount: number;
   currency: string;
-  expires_at: string | null;
+  /** When the held headroom is released if no money has arrived. */
+  expiresAt: string | null;
+}
+
+/** `payments.create`: the new bank-transfer payment and where the payer sends the money. */
+export interface CreatedBankTransferPayment {
+  id: string;
+  currency: string;
+  instructions: BankTransferInstructions;
 }
 
 export interface BankAccountAvailability {

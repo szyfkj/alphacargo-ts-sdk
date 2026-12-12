@@ -259,6 +259,7 @@ export type {
   UpdateSenderAccountTypeRequest,
   PublicBankAccount,
   BankTransferInstructions,
+  CreatedBankTransferPayment,
   BankAccountAvailability,
 
   // Delivery Events

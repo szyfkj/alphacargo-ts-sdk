@@ -9,6 +9,7 @@ import type {
   RecordPrepaidPaymentRequest,
   PaymentAllocation,
   CreatePaymentRequest,
+  CreatedBankTransferPayment,
   UpdatePaymentRequest,
   ListPaymentsParams,
   ReplaceAllocationsRequest,
@@ -67,10 +68,14 @@ export class Payments {
   }
 
   /**
-   * Create a new payment
+   * Start a bank transfer: the payment, pending, and the receiving bank
+   * account and reference code the payer sends the money with. Throws a
+   * `TMSApiError` with status 409 and message `no_bank_account_available` when
+   * no active `bank` receiving account in the invoices' currency has room;
+   * nothing is stored then.
    *
    * @param data - Payment creation data
-   * @returns Created payment
+   * @returns The payment's id and currency, and its `instructions`
    *
    * @example
    * ```typescript
@@ -84,10 +89,15 @@ export class Payments {
    *     { invoice_id: 'invoice-2', amount: 2000 }
    *   ]
    * });
+   * const { referenceCode, account } = payment.instructions;
    * ```
    */
-  async create(data: CreatePaymentRequest): Promise<Payment> {
-    return this.http.post<Payment>('/payments', data as unknown as Record<string, unknown>);
+  async create(data: CreatePaymentRequest): Promise<CreatedBankTransferPayment> {
+    const res = await this.http.post<{ data: CreatedBankTransferPayment }>(
+      '/payments',
+      data as unknown as Record<string, unknown>
+    );
+    return res.data;
   }
 
   /**

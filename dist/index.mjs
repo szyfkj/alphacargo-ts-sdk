@@ -1217,10 +1217,14 @@ var Payments = class {
     return this.http.get(`/payments/${encodeURIComponent(id)}`);
   }
   /**
-   * Create a new payment
+   * Start a bank transfer: the payment, pending, and the receiving bank
+   * account and reference code the payer sends the money with. Throws a
+   * `TMSApiError` with status 409 and message `no_bank_account_available` when
+   * no active `bank` receiving account in the invoices' currency has room;
+   * nothing is stored then.
    *
    * @param data - Payment creation data
-   * @returns Created payment
+   * @returns The payment's id and currency, and its `instructions`
    *
    * @example
    * ```typescript
@@ -1234,10 +1238,15 @@ var Payments = class {
    *     { invoice_id: 'invoice-2', amount: 2000 }
    *   ]
    * });
+   * const { referenceCode, account } = payment.instructions;
    * ```
    */
   async create(data) {
-    return this.http.post("/payments", data);
+    const res = await this.http.post(
+      "/payments",
+      data
+    );
+    return res.data;
   }
   /**
    * Update a payment

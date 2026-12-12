@@ -304,7 +304,8 @@ const payments = await client.payments.list({
   to_date: '2024-01-31'
 });
 
-// Create a payment
+// Start a bank transfer: the answer says where the payer sends the money
+// (409 no_bank_account_available when no receiving bank account has room)
 const payment = await client.payments.create({
   amount: 5000,
   payment_method: 'bank_transfer',
@@ -315,6 +316,7 @@ const payment = await client.payments.create({
     { invoice_id: 'invoice-2', amount: 2000 }
   ]
 });
+const { referenceCode, account } = payment.instructions; // account.bank_name, account_number…
 
 // Manage allocations
 const allocations = await client.payments.getAllocations(payment.id);
