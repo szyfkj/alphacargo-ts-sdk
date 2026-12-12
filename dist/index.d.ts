@@ -764,6 +764,10 @@ interface Invoice {
     tax_amount: number;
     discount_amount?: number;
     total_amount: number;
+    /** What completed payments have put on the invoice. Returned by `invoices.get`. */
+    paid_amount?: number;
+    /** What the invoice still owes: `total_amount - paid_amount`. Returned by `invoices.get`. */
+    balance_due?: number;
     issue_date?: string;
     due_date?: string;
     period_start: string;
@@ -1350,12 +1354,23 @@ type WalletTopUpResponse = WalletTopUpQRResponse | WalletTopUpAppResponse | Wall
 interface PayInvoiceWithWalletRequest {
     sender_account_id: string;
     invoice_id: string;
-    /** Amount to debit. Defaults to the invoice's outstanding balance. */
+    /** Amount to debit, at most what the invoice still owes. Defaults to what it still owes. */
     amount?: number;
+    /**
+     * Your key for this request (≤ 100 characters). A repeat with the same key
+     * returns the first payment (`replayed: true`) and charges nothing; the key
+     * used for another invoice or amount fails with 409.
+     */
+    idempotency_key?: string;
 }
 interface PayInvoiceWithWalletResponse {
     payment_id: string;
+    /** The amount debited and put on the invoice. */
+    amount: number;
+    /** The wallet balance after the payment. */
     balance: number;
+    /** True when this answers a repeat of an earlier request with the same idempotency_key. */
+    replayed: boolean;
 }
 interface ListWalletTransactionsParams extends PaginationParams {
     sender_account_id: string;
@@ -5018,14 +5033,18 @@ declare class Wallets {
      */
     topUp(data: TopUpWalletRequest): Promise<WalletTopUpResponse>;
     /**
-     * Pay (part of) an invoice from the wallet balance. Defaults to the invoice's
-     * outstanding balance when `amount` is omitted.
+     * Pay (part of) an invoice from the wallet balance. Defaults to what the
+     * invoice still owes when `amount` is omitted. Pay the rest with
+     * `payments.initiateFlashPay` or a bank transfer, for the invoice's
+     * `balance_due` (see "Paying an invoice in parts" in the API reference).
      *
      * @example
      * ```typescript
      * const result = await client.wallets.pay({
      *   sender_account_id: 'sender-account-uuid',
      *   invoice_id: 'invoice-uuid',
+     *   amount: 30,
+     *   idempotency_key: 'order-123-wallet', // a retry charges nothing again
      * });
      * console.log(result.balance); // remaining wallet balance
      * ```

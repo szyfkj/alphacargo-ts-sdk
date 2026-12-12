@@ -2894,14 +2894,18 @@ var Wallets = class {
     return result.data;
   }
   /**
-   * Pay (part of) an invoice from the wallet balance. Defaults to the invoice's
-   * outstanding balance when `amount` is omitted.
+   * Pay (part of) an invoice from the wallet balance. Defaults to what the
+   * invoice still owes when `amount` is omitted. Pay the rest with
+   * `payments.initiateFlashPay` or a bank transfer, for the invoice's
+   * `balance_due` (see "Paying an invoice in parts" in the API reference).
    *
    * @example
    * ```typescript
    * const result = await client.wallets.pay({
    *   sender_account_id: 'sender-account-uuid',
    *   invoice_id: 'invoice-uuid',
+   *   amount: 30,
+   *   idempotency_key: 'order-123-wallet', // a retry charges nothing again
    * });
    * console.log(result.balance); // remaining wallet balance
    * ```
