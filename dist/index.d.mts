@@ -163,6 +163,19 @@ interface UpdateWaybillRequest {
     requires_signature?: boolean | null;
     sender_account_id?: string | null;
     /**
+     * A product category of yours (Settings → Product Categories), or null to
+     * clear it. A change re-selects the service and re-prices the waybill.
+     */
+    product_category_id?: string | null;
+    /**
+     * One of your routes, with at most one leg. Re-selects the service and
+     * re-prices the waybill. 409 (`code` `waybill_has_legs`, `waybill_is_leg`,
+     * `route_has_legs`) once the waybill has legs (route legs or a last-mile
+     * delivery), is a leg itself, or the route has several legs; 400
+     * `route_not_found` for a route that isn't yours. Cannot be cleared.
+     */
+    route_id?: string;
+    /**
      * One of the sender account's saved recipients (of the sender account this
      * request sets, if it sets one), or null to clear it. 409 once delivery was
      * ordered.
