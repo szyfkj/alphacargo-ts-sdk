@@ -149,7 +149,7 @@ await zhClient.waybills.get('UNKNOWN123');
 | **Waybills** | `client.waybills` | Shipping orders, labels, packages, tracking |
 | **Billings** | `client.billings` | Billing records |
 | **Invoices** | `client.invoices` | Invoice management, issuing, email |
-| **Payments** | `client.payments` | Payments, bank slips, FlashPay |
+| **Payments** | `client.payments` | Payments, bank slips, FlashPay, card (Stripe) |
 | **Rate Cards** | `client.rateCards` | Pricing rate cards |
 | **Sender Accounts** | `client.senderAccounts` | Sender accounts, addresses and carrier-marker codes |
 | **Carriers** | `client.carrierAccounts` | The carriers an agent can sync from (`listCarriers`); accounts live in the Agent Workbench |
@@ -350,6 +350,15 @@ const app = await client.payments.initiateFlashPay({
   contractor_id: 'contractor-uuid',
   allocations: [{ invoice_id: 'invoice-1', amount: 5000 }]
 });
+
+// Card payment on a Stripe Checkout page
+const card = await client.payments.initiateStripe({
+  amount: 5000,
+  allocations: [{ invoice_id: 'invoice-1', amount: 5000 }],
+  success_url: 'https://shop.example/paid',
+  cancel_url: 'https://shop.example/cart'
+});
+// send the payer to card.checkout_url
 ```
 
 ### Rate Cards

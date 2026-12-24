@@ -121,6 +121,8 @@ export type {
   FlashPayResponse,
   FlashPayQRResponse,
   FlashPayAppResponse,
+  StripePaymentRequest,
+  StripePaymentResponse,
   PaymentMode,
   PaymentMethodUnavailableReason,
   AvailablePaymentMethod,

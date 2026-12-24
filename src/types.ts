@@ -946,7 +946,7 @@ export type PaymentStatus =
   | 'failed'
   | 'refunded'
   | 'canceled';
-export type PaymentMethod = 'bank_transfer' | 'flashpay' | 'wallet';
+export type PaymentMethod = 'bank_transfer' | 'flashpay' | 'wallet' | 'stripe';
 
 /** How a payment the payee records arrived: channels that send no callback. */
 export type ReceivedPaymentMethod = 'wechat' | 'alipay' | 'local_qr' | 'bank_transfer' | 'cash' | 'other';
@@ -1294,6 +1294,39 @@ export interface BankAccountAvailability {
   reason: string | null;
 }
 
+// --- Card (Stripe) ---
+
+export interface StripePaymentRequest {
+  /** What to charge: the sum of `allocations`, never more than the invoices still owe. */
+  amount: number;
+  /** The invoices to pay, all in one currency; the card is charged in it. */
+  allocations: Array<{ invoice_id: string; amount: number }>;
+  /** Where Stripe sends the payer after paying (`https`). */
+  success_url: string;
+  /** Where Stripe sends a payer who leaves without paying (`https`). */
+  cancel_url: string;
+  /** The line the payer sees on the card page (200 characters at most). */
+  description?: string;
+  /** Payer org (B2B). Give at most one payer; read off the invoice when omitted. */
+  contractor_id?: string;
+  /** Payer sender account (B2C). */
+  sender_account_id?: string;
+}
+
+export interface StripePaymentResponse {
+  /** The payment, `pending` until Stripe reports how the checkout ended. */
+  id: string;
+  /** Send the payer here. */
+  checkout_url: string;
+  session_id: string;
+  /** When the page stops accepting payment (ISO 8601). */
+  expires_at: string;
+  charged_amount: number;
+  charged_currency: string;
+  /** True when this is the open checkout of an earlier request for the same invoices and amounts. */
+  reused: boolean;
+}
+
 // --- FlashPay ---
 
 export type FlashPayType = 'qr' | 'app';
@@ -1304,6 +1337,7 @@ export type PaymentMode =
   | 'deeplink'
   | 'wechat_applet'
   | 'manual_transfer'
+  | 'redirect'
   | 'settled';
 
 /** Why an offered method cannot be used right now. */

@@ -1479,6 +1479,34 @@ var Payments = class {
   async generateFlashPayQR(data) {
     return this.initiateFlashPay(data);
   }
+  // ---- Card (Stripe) ----
+  /**
+   * Open a Stripe Checkout page where the payer pays invoices by card, in the
+   * invoices' own currency. Send the payer to `checkout_url`; the payment stays
+   * `pending` until Stripe reports the result to the TMS. The same request while
+   * the page is open returns the same page (`reused: true`).
+   *
+   * Throws a `TMSApiError` with status 409 (`payment_method_not_allowed`) when
+   * card payment is not accepted for the invoice, and 503 when the organization
+   * has no Stripe account set up.
+   *
+   * @example
+   * ```typescript
+   * const { checkout_url } = await client.payments.initiateStripe({
+   *   amount: 70,
+   *   allocations: [{ invoice_id: 'invoice-uuid', amount: 70 }],
+   *   success_url: 'https://shop.example/paid',
+   *   cancel_url: 'https://shop.example/cart',
+   * });
+   * ```
+   */
+  async initiateStripe(data) {
+    const result = await this.http.post(
+      "/payments/stripe",
+      data
+    );
+    return result.data;
+  }
   /**
    * Which payment methods may be used for a payment, and which of them will
    * actually work right now.
