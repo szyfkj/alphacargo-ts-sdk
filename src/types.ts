@@ -663,9 +663,12 @@ export interface ConsolidateWaybillsRequest {
   /** Default `false`: the request is rejected (400) when the source waybills' sender accounts differ. When `true`, the master has no sender account. */
   allow_cross_sender_account?: boolean;
   /**
-   * Delivery route for the consolidated master. Omit to let TMS auto-select the
-   * consolidation delivery route from the recipient's service area (postal code),
-   * falling back to the org's default delivery route.
+   * Delivery route for the consolidated master; never replaced when sent. Omit to
+   * let TMS choose, in this order: the delivery route from the source waybills' hub
+   * (by the recipient's postal code, else the hub's default), the route all source
+   * waybills share, then the route the organization's route selectors pick. A route
+   * with several legs also creates one leg sub-waybill per leg, and transport is
+   * billed on those legs.
    */
   route_id?: string;
   notes?: string;
