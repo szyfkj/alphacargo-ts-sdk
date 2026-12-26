@@ -1457,6 +1457,8 @@ interface RateCard {
     /** Currency of unit_price. Defaults to "THB". */
     currency: CurrencyCode;
     billing_unit: 'kg' | 'cbm' | 'per_waybill' | 'per_package';
+    /** `kg` cards: the actual weight is charged, not the larger of the actual and the volumetric weight. */
+    actual_weight_only?: boolean;
     /** The least this card charges: amount = max(minimum_spend, quantity × unit_price). */
     minimum_spend?: number | null;
     service_id: string;
@@ -1480,6 +1482,8 @@ interface CreateRateCardRequest {
     /** Currency of unit_price (ISO 4217). Defaults to "THB". */
     currency?: CurrencyCode;
     billing_unit: 'kg' | 'cbm' | 'per_waybill' | 'per_package';
+    /** `kg` cards: charge the actual weight, not the larger of the actual and the volumetric weight. Defaults to false. */
+    actual_weight_only?: boolean;
     service_id: string;
     route_id?: string;
     /** Route-leg-specific pricing. Matched independently of route_id, at higher priority. */
@@ -1497,6 +1501,8 @@ interface UpdateRateCardRequest {
     /** Currency of unit_price (ISO 4217). */
     currency?: CurrencyCode;
     billing_unit?: 'kg' | 'cbm' | 'per_waybill' | 'per_package';
+    /** `kg` cards: charge the actual weight, not the larger of the actual and the volumetric weight. */
+    actual_weight_only?: boolean;
     service_id?: string;
     route_id?: string;
     /** Route-leg-specific pricing. Matched independently of route_id, at higher priority. */
@@ -2525,7 +2531,7 @@ interface ShippingFeeResponse {
     currency: string;
     /** Human label for the primary service (the priced rate card's name). */
     service_name: string;
-    /** The weight the primary card was charged on (max of actual & volumetric). */
+    /** The weight the primary card was charged on (max of actual & volumetric, or the actual weight for a card with actual_weight_only). */
     chargeable_weight: number;
     breakdown: ShippingFeeBreakdownLine[];
 }
