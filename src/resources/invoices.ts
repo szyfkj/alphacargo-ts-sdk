@@ -32,7 +32,11 @@ export class Invoices {
    * ```
    */
   async list(params?: ListInvoicesParams): Promise<PaginatedResponse<Invoice>> {
-    return this.http.get<PaginatedResponse<Invoice>>('/invoices', params as Record<string, unknown>);
+    const query: Record<string, unknown> = { ...params };
+    if (Array.isArray(params?.statuses)) {
+      query.statuses = params.statuses.join(',');
+    }
+    return this.http.get<PaginatedResponse<Invoice>>('/invoices', query);
   }
 
   /**

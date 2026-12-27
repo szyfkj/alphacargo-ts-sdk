@@ -728,7 +728,11 @@ interface ListBillingsParams extends PaginationParams, DateRangeParams {
     subcontractor_id?: string;
     rate_card_id?: string;
     status?: BillingStatus;
+    /** Any of several statuses. An array or a comma-separated string. */
+    statuses?: BillingStatus[] | string;
     invoice_id?: string;
+    /** `true`: only records that are on no invoice. */
+    uninvoiced?: boolean;
 }
 interface BillingEmailRequest {
     recipient_email: string;
@@ -862,6 +866,8 @@ interface ListInvoicesParams extends PaginationParams {
     contractor_id?: string;
     subcontractor_id?: string;
     status?: InvoiceStatus;
+    /** Any of several statuses. An array or a comma-separated string. */
+    statuses?: InvoiceStatus[] | string;
     issue_date_from?: string;
     issue_date_to?: string;
     due_date_from?: string;

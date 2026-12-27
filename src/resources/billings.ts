@@ -34,7 +34,11 @@ export class Billings {
    * ```
    */
   async list(params?: ListBillingsParams): Promise<PaginatedResponse<BillingRecord>> {
-    return this.http.get<PaginatedResponse<BillingRecord>>('/billings', params as Record<string, unknown>);
+    const query: Record<string, unknown> = { ...params };
+    if (Array.isArray(params?.statuses)) {
+      query.statuses = params.statuses.join(',');
+    }
+    return this.http.get<PaginatedResponse<BillingRecord>>('/billings', query);
   }
 
   /**

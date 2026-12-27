@@ -922,7 +922,11 @@ var Billings = class {
    * ```
    */
   async list(params) {
-    return this.http.get("/billings", params);
+    const query = { ...params };
+    if (Array.isArray(params?.statuses)) {
+      query.statuses = params.statuses.join(",");
+    }
+    return this.http.get("/billings", query);
   }
   /**
    * Get a single billing record by ID
@@ -1029,7 +1033,11 @@ var Invoices = class {
    * ```
    */
   async list(params) {
-    return this.http.get("/invoices", params);
+    const query = { ...params };
+    if (Array.isArray(params?.statuses)) {
+      query.statuses = params.statuses.join(",");
+    }
+    return this.http.get("/invoices", query);
   }
   /**
    * Get a single invoice by ID
